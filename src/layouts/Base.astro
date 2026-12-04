@@ -1,0 +1,215 @@
+---
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import Icone from '../components/Icone.astro';
+import escudo from '../assets/marca/escudo-neon.png';
+import site from '../data/site.json';
+import { zap, telefone, comoChegar } from '../lib/contato';
+
+interface Props { titulo?: string; descricao?: string; topoTransparente?: boolean }
+const {
+  titulo,
+  descricao = 'Jiu-Jitsu na Boca do Rio, Salvador, com o Sensei Marcos Alemão. Treinos segunda, quarta e sexta às 20:30 na Carbon Centro de Treinamento.',
+  topoTransparente = false,
+} = Astro.props;
+const tituloCompleto = titulo ? `${titulo} | ${site.nome}` : `${site.nome} · Jiu-Jitsu em Salvador`;
+const og = new URL('/og.jpg', Astro.site);
+const canonica = new URL(Astro.url.pathname, Astro.site);
+const caminho = Astro.url.pathname;
+
+const menu = [
+  { href: '/#sensei', texto: 'Sensei' },
+  { href: '/#treinos', texto: 'Treinos' },
+  { href: '/eventos/', texto: 'Eventos' },
+  { href: '/#contato', texto: 'Contato' },
+];
+
+// Dados estruturados: ajudam o Google a mostrar endereço e telefone na busca
+const dados = {
+  '@context': 'https://schema.org',
+  '@type': 'SportsActivityLocation',
+  name: site.nome,
+  description: descricao,
+  url: Astro.site?.href,
+  image: og.href,
+  telephone: `+${site.whatsapp}`,
+  sameAs: [site.instagram],
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Av. Octávio Mangabeira, 5151',
+    addressLocality: 'Salvador',
+    addressRegion: 'BA',
+    postalCode: '41750-240',
+    addressCountry: 'BR',
+  },
+};
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descricao} />
+    <link rel="canonical" href={canonica} />
+    <link rel="icon" href="/favicon.png" />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:image" content={og} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#08080a" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <script type="application/ld+json" set:html={JSON.stringify(dados)} />
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+    <header class:list={['topo', { transparente: topoTransparente }]} data-topo>
+      <div class="recipiente topo-interno">
+        <a href="/" class="marca" aria-label={`${site.nome}, página inicial`}>
+          <Image src={escudo} alt="" width={46} height={46} loading="eager" />
+          <span>MMA Nordeste<small>Jiu-Jitsu</small></span>
+        </a>
+
+        <button class="abrir-menu" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu" data-abrir-menu>
+          <Icone nome="menu" tamanho={26} class="icone-abrir" />
+          <Icone nome="fechar" tamanho={26} class="icone-fechar" />
+        </button>
+
+        <nav id="menu" aria-label="Principal" class="menu">
+          <ul>
+            {menu.map((m) => (
+              <li><a href={m.href} aria-current={m.href === '/eventos/' && caminho.startsWith('/eventos') ? 'page' : undefined}>{m.texto}</a></li>
+            ))}
+          </ul>
+          <a class="botao botao-primario" href={zap}>Aula experimental</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="conteudo"><slot /></main>
+
+    <footer class="rodape hexagonos">
+      <div class="recipiente rodape-grade">
+        <div class="rodape-marca">
+          <Image src={escudo} alt="" width={96} height={96} />
+          <p><strong>{site.nome}</strong><br /><span class="suave">{site.subtitulo}</span></p>
+        </div>
+        <div>
+          <h2>Treinos</h2>
+          <p>Segunda, quarta e sexta<br /><strong>20:30</strong></p>
+        </div>
+        <div>
+          <h2>Local</h2>
+          <p>Carbon Centro de Treinamento<br />Av. Octávio Mangabeira, 5151<br />Boca do Rio · Salvador/BA</p>
+          <a class="link-seta" href={comoChegar}>Como chegar <Icone nome="seta" tamanho={16} /></a>
+        </div>
+        <div>
+          <h2>Contato</h2>
+          <ul class="rodape-links">
+            <li><a href={zap}><Icone nome="mensagem" tamanho={18} /> {telefone}</a></li>
+            <li><a href={site.instagram}><Icone nome="instagram" tamanho={18} /> @nordeste_jiujitsucarbon</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="recipiente rodape-final">
+        <p>© {new Date().getFullYear()} {site.nome}. Oss!</p>
+        <p class="autoria">Site desenvolvido por <a href="https://jmgatsdev.github.io" target="_blank" rel="noopener">João Marcos Gatis</a></p>
+        <a href="#conteudo">Voltar ao topo ↑</a>
+      </div>
+    </footer>
+
+    <a class="zap-flutuante" href={zap} aria-label="Agendar aula experimental pelo WhatsApp">
+      <Icone nome="mensagem" tamanho={24} />
+      <span>Aula experimental</span>
+    </a>
+
+    <script>
+      // Topo: fica sólido ao rolar
+      const topo = document.querySelector<HTMLElement>('[data-topo]')!;
+      const aoRolar = () => topo.classList.toggle('rolado', scrollY > 24);
+      addEventListener('scroll', aoRolar, { passive: true });
+      aoRolar();
+
+      // Menu mobile
+      const botao = document.querySelector<HTMLButtonElement>('[data-abrir-menu]')!;
+      const alternar = (abrir: boolean) => {
+        botao.setAttribute('aria-expanded', String(abrir));
+        botao.setAttribute('aria-label', abrir ? 'Fechar menu' : 'Abrir menu');
+        document.body.classList.toggle('menu-aberto', abrir);
+      };
+      botao.addEventListener('click', () => alternar(botao.getAttribute('aria-expanded') !== 'true'));
+      document.querySelectorAll('#menu a').forEach((a) => a.addEventListener('click', () => alternar(false)));
+      addEventListener('keydown', (e) => { if (e.key === 'Escape') alternar(false); });
+
+      // Entrada suave dos blocos ao aparecerem na tela
+      const observador = new IntersectionObserver((itens) => {
+        for (const item of itens) if (item.isIntersecting) { item.target.classList.add('visivel'); observador.unobserve(item.target); }
+      }, { rootMargin: '0px 0px -10% 0px' });
+      document.querySelectorAll('[data-revelar]').forEach((el) => observador.observe(el));
+    </script>
+  </body>
+</html>
+
+<style>
+  .pular { position: fixed; top: .5rem; left: .5rem; z-index: 100; padding: .6rem 1rem; background: var(--ouro); color: #000; font-weight: 700; border-radius: 6px; transform: translateY(-200%); }
+  .pular:focus { transform: none; }
+
+  .topo { position: sticky; top: 0; z-index: 50; height: var(--topo); background: rgb(8 8 10 / .85); backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid var(--linha); transition: background-color .3s, border-color .3s; }
+  .topo.transparente { position: fixed; inset: 0 0 auto; background: transparent; border-color: transparent; backdrop-filter: none; }
+  .topo.transparente.rolado { background: rgb(8 8 10 / .85); border-color: var(--linha); backdrop-filter: blur(14px) saturate(1.4); }
+  .topo-interno { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+
+  .marca { display: flex; align-items: center; gap: .7rem; text-decoration: none; }
+  .marca img { filter: drop-shadow(0 0 10px var(--brilho)); }
+  .marca span { font-family: var(--titulo); font-size: 1.55rem; line-height: .85; letter-spacing: .03em; }
+  .marca small { display: block; font-size: .95rem; color: var(--vermelho); letter-spacing: .2em; }
+
+  .menu { display: flex; align-items: center; gap: 2rem; }
+  .menu ul { display: flex; gap: 1.8rem; margin: 0; padding: 0; list-style: none; }
+  .menu ul a { position: relative; font-weight: 600; font-size: .95rem; text-decoration: none; color: rgb(255 255 255 / .8); transition: color .2s; }
+  .menu ul a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: var(--vermelho); transform: scaleX(0); transition: transform .25s; }
+  .menu ul a:hover, .menu ul a[aria-current] { color: #fff; }
+  .menu ul a:hover::after, .menu ul a[aria-current]::after { transform: scaleX(1); }
+  .menu .botao { min-height: 44px; padding: .6rem 1.2rem; font-size: .88rem; }
+
+  .abrir-menu { display: none; background: none; border: 0; color: var(--texto); padding: .5rem; cursor: pointer; }
+  .abrir-menu :global(.icone-fechar) { display: none; }
+
+  @media (max-width: 860px) {
+    .abrir-menu, .marca { position: relative; z-index: 2; }
+    .abrir-menu { display: block; }
+    .menu { position: fixed; inset: 0; z-index: 1; flex-direction: column; justify-content: center; gap: 2.5rem; background: rgb(8 8 10 / .97); backdrop-filter: blur(10px); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+    .menu ul { flex-direction: column; align-items: center; gap: 1.4rem; }
+    .menu ul a { font-family: var(--titulo); font-size: 2.6rem; color: #fff; }
+    .menu .botao { min-height: 56px; padding-inline: 2rem; font-size: 1rem; }
+    :global(body.menu-aberto) { overflow: hidden; }
+    /* backdrop-filter prenderia o menu fixo dentro do topo */
+    :global(body.menu-aberto) .topo { backdrop-filter: none !important; }
+    :global(body.menu-aberto) .menu { opacity: 1; visibility: visible; }
+    :global(body.menu-aberto) .abrir-menu :global(.icone-abrir) { display: none; }
+    :global(body.menu-aberto) .abrir-menu :global(.icone-fechar) { display: block; }
+  }
+
+  .rodape { border-top: 1px solid var(--linha); padding-top: 4.5rem; font-size: .95rem; }
+  .rodape-grade { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr 1.2fr; gap: 2.5rem; padding-bottom: 3rem; }
+  .rodape h2 { font-size: 1.5rem; color: var(--ouro); margin-bottom: .8rem; letter-spacing: .05em; }
+  .rodape-marca { display: flex; flex-direction: column; gap: 1rem; }
+  .rodape-marca img { filter: drop-shadow(0 0 18px var(--brilho)); }
+  .rodape-links { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+  .rodape-links a { display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; color: var(--suave); transition: color .2s; }
+  .rodape-links a:hover { color: #fff; }
+  .rodape-final { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-block: 1.5rem 6rem; border-top: 1px solid var(--linha); color: var(--suave); font-size: .85rem; }
+  .rodape-final p { margin: 0; }
+  .rodape-final a { color: var(--suave); text-decoration: none; }
+  .rodape-final a:hover { color: #fff; }
+  .rodape-final .autoria a { color: var(--texto); font-weight: 700; border-bottom: 1px solid var(--vermelho); }
+  @media (max-width: 860px) { .rodape-grade { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .rodape-grade { grid-template-columns: 1fr; } }
+
+  .zap-flutuante { position: fixed; right: 1.1rem; bottom: 1.1rem; z-index: 40; display: inline-flex; align-items: center; gap: .55rem; padding: .85rem 1.25rem; border-radius: 999px; background: #1fae54; color: #fff; font-weight: 700; font-size: .92rem; text-decoration: none; box-shadow: 0 10px 30px -6px rgb(31 174 84 / .55); transition: transform .2s; }
+  .zap-flutuante:hover { transform: translateY(-3px); }
+  @media (max-width: 520px) { .zap-flutuante span { display: none; } .zap-flutuante { padding: 1rem; } }
+</style>

@@ -1,0 +1,20 @@
+{
+  "nome": "MMA Nordeste Jiu-Jitsu",
+  "subtitulo": "Team Yuri Carlton · Sensei Marcos Alemão",
+  "whatsapp": "5571991112131",
+  "instagram": "https://www.instagram.com/nordeste_jiujitsucarbon/",
+  "endereco": "Carbon Centro de Treinamento · Av. Octávio Mangabeira, 5151 - Boca do Rio, Salvador - BA, 41750-240",
+  "mapaBusca": "Av. Octávio Mangabeira, 5151 - Boca do Rio, Salvador - BA, 41750-240",
+  "mensagemWhatsapp": "Olá! Quero participar de uma aula experimental.",
+  "treinos": [
+    {
+      "dias": [
+        "seg",
+        "qua",
+        "sex"
+      ],
+      "hora": "20:30",
+      "turma": "Jiu-Jitsu"
+    }
+  ]
+}

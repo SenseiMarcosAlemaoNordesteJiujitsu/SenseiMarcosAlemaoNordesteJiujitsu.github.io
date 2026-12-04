@@ -1,0 +1,54 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icone from '../../components/Icone.astro';
+import { listarEventos } from '../../lib/eventos';
+
+const eventos = listarEventos();
+const total = eventos.reduce((soma, e) => soma + e.fotos.length, 0);
+---
+<Base topoTransparente titulo="Eventos" descricao="Fotos dos eventos, graduações e campeonatos da equipe MMA Nordeste Jiu-Jitsu.">
+  <section class="secao cabecalho hexagonos">
+    <div class="recipiente">
+      <p class="chamada">Galeria</p>
+      <h1>Eventos da <em>equipe</em></h1>
+      <p class="suave">Graduações, campeonatos e encontros. {eventos.length} {eventos.length === 1 ? 'evento' : 'eventos'} · {total} fotos.</p>
+    </div>
+  </section>
+
+  <section class="secao lista">
+    <div class="recipiente">
+      {eventos.length === 0 && <p class="suave">Em breve, fotos dos nossos eventos.</p>}
+      <div class="grade">
+        {eventos.map((e, i) => (
+          <a href={`/eventos/${e.slug}/`} class:list={['cartao-evento', { primeiro: i === 0 }]} data-revelar style={`--atraso:${Math.min(i, 5) * 0.08}s`}>
+            <Image src={e.fotos[0]} alt="" widths={[500, 900, 1400]} sizes={i === 0 ? '(max-width: 860px) 100vw, 1180px' : '(max-width: 860px) 100vw, 580px'} />
+            <div class="info">
+              <h2>{e.titulo}</h2>
+              <span class="meta">
+                <span>{e.data}</span>
+                <span><Icone nome="camera" tamanho={15} /> {e.fotos.length} fotos</span>
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cabecalho { padding-block: 8rem 3.5rem; border-bottom: 1px solid var(--linha); }
+  .cabecalho h1 { font-size: clamp(3.4rem, 8vw, 6rem); margin-bottom: 1rem; }
+  .cabecalho em { font-style: normal; color: var(--vermelho); }
+  .lista { padding-top: 3rem; }
+  .grade { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+  .cartao-evento h2 { font-size: 2.2rem; }
+  .primeiro { grid-column: 1 / -1; }
+  .primeiro :global(img) { aspect-ratio: 21 / 9; }
+  .primeiro h2 { font-size: clamp(2.4rem, 5vw, 3.6rem); }
+  @media (max-width: 860px) {
+    .grade { grid-template-columns: 1fr; }
+    .primeiro :global(img) { aspect-ratio: 4 / 3; }
+  }
+</style>

@@ -1,0 +1,320 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icone from '../components/Icone.astro';
+import site from '../data/site.json';
+import hero from '../assets/marca/hero.jpg';
+import escudo from '../assets/marca/escudo-neon.png';
+import carbon from '../assets/marca/carbon.png';
+import fotoSensei from '../assets/marca/sensei.jpg'; // recorte da foto principal
+import { listarEventos } from '../lib/eventos';
+import { zap, comoChegar, diasDaSemana } from '../lib/contato';
+
+const eventos = listarEventos();
+const ultimo = eventos[0];
+// 6 fotos espalhadas ao longo do último evento, para o mosaico
+const mosaico = ultimo ? Array.from({ length: Math.min(6, ultimo.fotos.length) }, (_, i) => ultimo.fotos[Math.floor((i * ultimo.fotos.length) / 6)]) : [];
+const treino = site.treinos[0];
+
+const pilares = [
+  { icone: 'equipe', titulo: 'Para todos', texto: 'Do primeiro dia no tatame ao competidor. Cada aluno evolui no seu ritmo.' },
+  { icone: 'medalha', titulo: 'Graduação', texto: 'Evolução acompanhada de perto pelo Sensei, faixa a faixa.' },
+  { icone: 'escudo', titulo: 'Família', texto: 'Uma equipe que treina junto, se respeita e comemora junto.' },
+] as const;
+
+const passos = [
+  { titulo: 'Chame no WhatsApp', texto: 'Mande uma mensagem dizendo que quer fazer a aula experimental.' },
+  { titulo: 'Escolha o dia', texto: 'Segunda, quarta ou sexta, às 20:30. Você combina direto com a gente.' },
+  { titulo: 'Venha treinar', texto: 'Na Carbon Centro de Treinamento, na Boca do Rio. A equipe te recebe no tatame.' },
+];
+---
+<Base topoTransparente>
+  <!-- ABERTURA -->
+  <section class="hero" aria-labelledby="titulo-hero">
+    <Image src={hero} alt="Sensei Marcos Alemão ao centro, com professores e alunos da equipe no tatame" widths={[800, 1400, 2000]} sizes="100vw" loading="eager" fetchpriority="high" class="hero-foto" />
+    <div class="recipiente hero-conteudo">
+      <div class="hero-texto">
+        <p class="chamada">Jiu-Jitsu · Boca do Rio, Salvador</p>
+        <h1 id="titulo-hero">MMA Nordeste <span>Jiu-Jitsu</span></h1>
+        <p class="hero-sub">{site.subtitulo}</p>
+        <div class="acoes">
+          <a class="botao botao-primario" href={zap}>Agende sua aula experimental <Icone nome="seta" tamanho={18} /></a>
+          <a class="botao botao-secundario" href="#treinos">Ver horários</a>
+        </div>
+      </div>
+      <Image src={escudo} alt="Escudo MMA Nordeste Jiu-Jitsu e Carbon Centro de Treinamento" widths={[220, 440]} sizes="(max-width: 860px) 120px, 210px" loading="eager" class="hero-escudo" />
+    </div>
+    <a href="#faixa-info" class="rolar" aria-label="Rolar para baixo"><span></span></a>
+  </section>
+
+  <!-- FAIXA DE INFORMAÇÕES RÁPIDAS -->
+  <div id="faixa-info" class="faixa-info">
+    <div class="recipiente faixa-grade">
+      <a href="#treinos" class="info-item" data-revelar>
+        <Icone nome="relogio" tamanho={26} />
+        <span><small>Treinos</small>Seg · Qua · Sex às {treino.hora}</span>
+      </a>
+      <a href={comoChegar} class="info-item" data-revelar style="--atraso:.1s">
+        <Icone nome="local" tamanho={26} />
+        <span><small>Local</small>Carbon · Boca do Rio</span>
+      </a>
+      <a href={zap} class="info-item destaque" data-revelar style="--atraso:.2s">
+        <Icone nome="mensagem" tamanho={26} />
+        <span><small>Primeira vez?</small>Agende sua aula experimental</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- SENSEI -->
+  <section id="sensei" class="secao">
+    <div class="recipiente sensei">
+      <figure class="sensei-foto" data-revelar>
+        <Image src={fotoSensei} alt="Sensei Marcos Alemão de kimono branco e faixa preta" widths={[400, 700, 1000]} sizes="(max-width: 860px) 90vw, 480px" />
+        <figcaption>Sensei Marcos Alemão</figcaption>
+      </figure>
+      <div data-revelar style="--atraso:.15s">
+        <p class="chamada">Quem conduz o tatame</p>
+        <h2 class="titulo-secao">Sensei <em>Marcos Alemão</em></h2>
+        <!-- EXEMPLO: troque pelo texto real -->
+        <p class="destaque-texto">Faixa preta, o Sensei Marcos Alemão forma atletas e, acima de tudo, pessoas.</p>
+        <p class="suave">Seu Jiu-Jitsu une técnica, disciplina e respeito, valores que ele leva para cada aula. À frente da equipe MMA Nordeste Jiu-Jitsu, ao lado do Team Yuri Carlton, conduz os treinos do iniciante ao competidor.</p>
+        <ul class="selos">
+          <li>Faixa preta</li>
+          <li>Team Yuri Carlton</li>
+          <li>Carbon CT</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PILARES -->
+  <section class="secao hexagonos pilares-secao" aria-labelledby="titulo-pilares">
+    <div class="recipiente">
+      <p class="chamada" data-revelar>Nossa equipe</p>
+      <h2 id="titulo-pilares" class="titulo-secao" data-revelar>Mais que um <em>treino</em></h2>
+      <div class="pilares">
+        {pilares.map((p, i) => (
+          <article class="pilar" data-revelar style={`--atraso:${i * 0.1}s`}>
+            <span class="pilar-icone"><Icone nome={p.icone} tamanho={28} /></span>
+            <h3>{p.titulo}</h3>
+            <p class="suave">{p.texto}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- TREINOS -->
+  <section id="treinos" class="secao">
+    <div class="recipiente treinos">
+      <div data-revelar>
+        <p class="chamada">Horários</p>
+        <h2 class="titulo-secao">Treinos da <em>semana</em></h2>
+        <p class="suave">Turma de {treino.turma} três vezes por semana, sempre no mesmo horário. Fácil de encaixar na rotina.</p>
+      </div>
+      <div class="semana" data-revelar style="--atraso:.15s">
+        <ol>
+          {diasDaSemana.map(([id, nome]) => {
+            const ativo = (treino.dias as string[]).includes(id);
+            return (
+              <li class:list={['dia', { ativo }]}>
+                <span class="dia-nome">{nome}</span>
+                {ativo ? <span class="dia-hora">{treino.hora}</span> : <span class="dia-hora" aria-label="sem treino">·</span>}
+              </li>
+            );
+          })}
+        </ol>
+        <p class="semana-legenda"><Icone nome="local" tamanho={16} /> Carbon Centro de Treinamento · Boca do Rio</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- AULA EXPERIMENTAL -->
+  <section class="secao experimental" aria-labelledby="titulo-experimental">
+    <div class="recipiente">
+      <div class="experimental-caixa" data-revelar>
+        <p class="chamada">Aula experimental</p>
+        <h2 id="titulo-experimental" class="titulo-secao">Seu primeiro treino em <em>3 passos</em></h2>
+        <ol class="passos">
+          {passos.map((p, i) => (
+            <li data-revelar style={`--atraso:${0.1 + i * 0.1}s`}>
+              <span class="passo-numero">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{p.titulo}</h3>
+              <p class="suave">{p.texto}</p>
+            </li>
+          ))}
+        </ol>
+        <a class="botao botao-primario grande" href={zap}><Icone nome="mensagem" tamanho={20} /> Quero minha aula experimental</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- EVENTOS -->
+  {ultimo && (
+    <section class="secao" aria-labelledby="titulo-eventos">
+      <div class="recipiente">
+        <div class="cabecalho-linha" data-revelar>
+          <div>
+            <p class="chamada">Eventos</p>
+            <h2 id="titulo-eventos" class="titulo-secao">Momentos da <em>equipe</em></h2>
+          </div>
+          <a class="link-seta" href="/eventos/">Todos os eventos <Icone nome="seta" tamanho={16} /></a>
+        </div>
+        <a href={`/eventos/${ultimo.slug}/`} class="mosaico" data-revelar aria-label={`Ver fotos: ${ultimo.titulo}`}>
+          {mosaico.map((foto) => (
+            <Image src={foto} alt="" widths={[400, 800]} sizes="(max-width: 700px) 50vw, 400px" />
+          ))}
+          <span class="mosaico-rotulo">
+            <strong>{ultimo.titulo}</strong>
+            <span><Icone nome="camera" tamanho={16} /> {ultimo.fotos.length} fotos · Ver galeria <Icone nome="seta" tamanho={16} /></span>
+          </span>
+        </a>
+      </div>
+    </section>
+  )}
+
+  <!-- CONTATO -->
+  <section id="contato" class="secao hexagonos">
+    <div class="recipiente contato">
+      <div data-revelar>
+        <p class="chamada">Onde treinamos</p>
+        <h2 class="titulo-secao">Venha para o <em>tatame</em></h2>
+        <Image src={carbon} alt="Carbon Centro de Treinamento" width={240} class="logo-carbon" />
+        <address>
+          <Icone nome="local" tamanho={20} />
+          <span>Av. Octávio Mangabeira, 5151<br />Boca do Rio, Salvador · BA<br />CEP 41750-240</span>
+        </address>
+        <div class="acoes">
+          <a class="botao botao-primario" href={zap}><Icone nome="mensagem" tamanho={18} /> Chamar no WhatsApp</a>
+          <a class="botao botao-secundario" href={comoChegar}><Icone nome="rota" tamanho={18} /> Como chegar</a>
+        </div>
+        <a class="link-seta instagram" href={site.instagram}><Icone nome="instagram" tamanho={18} /> Siga @nordeste_jiujitsucarbon</a>
+      </div>
+      <div class="mapa" data-revelar style="--atraso:.15s">
+        <iframe
+          title="Mapa: Carbon Centro de Treinamento, Boca do Rio"
+          src={`https://maps.google.com/maps?q=${encodeURIComponent(site.mapaBusca)}&z=16&output=embed`}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ABERTURA: conteúdo embaixo para não cobrir o Sensei, que está no centro da foto */
+  .hero { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: hidden; isolation: isolate; }
+  .hero-foto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 28%; animation: aproximar 18s ease-out both; }
+  @keyframes aproximar { from { transform: scale(1.08); } }
+  .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background:
+      linear-gradient(to top, var(--fundo) 0%, rgb(8 8 10 / .75) 30%, rgb(8 8 10 / .1) 60%, rgb(8 8 10 / .45) 100%),
+      radial-gradient(ellipse at 10% 100%, rgb(227 32 43 / .25), transparent 55%); }
+  .hero-conteudo { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; padding-block: 8rem 5.5rem; }
+  .hero h1 { font-size: clamp(3.6rem, 10vw, 8.5rem); text-shadow: 0 4px 30px rgb(0 0 0 / .5); }
+  .hero h1 span { display: block; color: var(--vermelho); text-shadow: 0 0 40px var(--brilho); }
+  .hero-sub { color: rgb(255 255 255 / .85); font-weight: 500; margin: 1rem 0 2rem; font-size: 1.1rem; }
+  .acoes { display: flex; gap: .8rem; flex-wrap: wrap; }
+  .hero-escudo { width: 210px; flex-shrink: 0; filter: drop-shadow(0 0 24px var(--brilho)); animation: pulsar 4s ease-in-out infinite; }
+  @keyframes pulsar { 50% { filter: drop-shadow(0 0 42px rgb(227 32 43 / .8)); } }
+  .rolar { position: absolute; left: 50%; bottom: 4.5rem; translate: -50% 0; width: 26px; height: 42px; border: 2px solid rgb(255 255 255 / .4); border-radius: 20px; }
+  .rolar span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #fff; animation: rolar 1.8s infinite; }
+  @keyframes rolar { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
+
+  /* FAIXA DE INFORMAÇÕES */
+  .faixa-info { position: relative; z-index: 2; margin-top: -2.5rem; }
+  .faixa-grade { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--cartao); border: 1px solid var(--linha); border-radius: var(--raio); overflow: hidden; box-shadow: 0 30px 60px -20px rgb(0 0 0 / .8); }
+  .info-item { display: flex; align-items: center; gap: 1rem; padding: 1.5rem 1.75rem; text-decoration: none; transition: background-color .2s; }
+  .info-item + .info-item { border-left: 1px solid var(--linha); }
+  .info-item:hover { background: rgb(255 255 255 / .03); }
+  .info-item svg { color: var(--vermelho); flex-shrink: 0; }
+  .info-item span { font-weight: 700; line-height: 1.3; }
+  .info-item small { display: block; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--suave); font-weight: 600; margin-bottom: .2rem; }
+  .info-item.destaque { background: var(--vermelho); }
+  .info-item.destaque svg, .info-item.destaque small { color: #fff; }
+  .info-item.destaque small { opacity: .8; }
+  .info-item.destaque:hover { background: var(--vermelho-escuro); }
+
+  /* SENSEI */
+  .sensei { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
+  .sensei-foto { position: relative; margin: 0; }
+  .sensei-foto::before { content: ''; position: absolute; inset: 1.25rem -1.25rem -1.25rem 1.25rem; border: 2px solid var(--vermelho); border-radius: var(--raio); box-shadow: 0 0 40px -10px var(--brilho); }
+  .sensei-foto img { position: relative; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--raio); }
+  .sensei-foto figcaption { position: absolute; left: -1rem; bottom: 2rem; padding: .5rem 1rem; background: var(--vermelho); font-family: var(--titulo); font-size: 1.4rem; letter-spacing: .05em; border-radius: 4px; }
+  .destaque-texto { font-size: 1.3rem; font-weight: 600; line-height: 1.45; }
+  .selos { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.75rem 0 0; padding: 0; list-style: none; }
+  .selos li { padding: .45rem 1rem; border: 1px solid var(--linha); border-radius: 999px; font-size: .85rem; font-weight: 600; background: rgb(255 255 255 / .03); }
+  .selos li:first-child { border-color: var(--ouro); color: var(--ouro); }
+
+  /* PILARES */
+  .pilares-secao { border-block: 1px solid var(--linha); }
+  .pilares { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 1.5rem; }
+  .pilar { position: relative; padding: 2rem; background: var(--cartao); border: 1px solid var(--linha); border-radius: var(--raio); overflow: hidden; transition: border-color .3s, transform .3s; }
+  .pilar:hover { border-color: rgb(227 32 43 / .6); transform: translateY(-4px); }
+  .pilar::after { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--vermelho), transparent); }
+  .pilar-icone { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 12px; background: rgb(227 32 43 / .12); color: var(--vermelho); margin-bottom: 1.25rem; }
+  .pilar h3 { font-size: 2rem; margin-bottom: .5rem; }
+  .pilar p { margin: 0; }
+
+  /* TREINOS */
+  .treinos { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+  .semana ol { display: grid; grid-template-columns: repeat(7, 1fr); gap: .5rem; margin: 0; padding: 0; list-style: none; }
+  .dia { display: flex; flex-direction: column; align-items: center; gap: .6rem; padding: 1.25rem .25rem; border: 1px solid var(--linha); border-radius: var(--raio); background: var(--cartao); color: var(--suave); }
+  .dia-nome { font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .dia-hora { font-family: var(--titulo); font-size: 1.6rem; line-height: 1; }
+  .dia.ativo { background: linear-gradient(180deg, var(--vermelho), var(--vermelho-escuro)); border-color: var(--vermelho); color: #fff; box-shadow: 0 12px 30px -10px var(--brilho); transform: translateY(-6px); }
+  .semana-legenda { display: flex; align-items: center; gap: .4rem; margin-top: 1.25rem; color: var(--suave); font-size: .9rem; }
+
+  /* AULA EXPERIMENTAL */
+  .experimental { padding-top: 0; }
+  .experimental-caixa { position: relative; padding: clamp(2.5rem, 6vw, 4.5rem); border-radius: calc(var(--raio) * 2); background: radial-gradient(ellipse at 100% 0%, rgb(227 32 43 / .28), transparent 60%), var(--cartao); border: 1px solid rgb(227 32 43 / .35); overflow: hidden; }
+  .passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin: 2rem 0 2.75rem; padding: 0; list-style: none; }
+  .passos li { position: relative; padding-top: 1.25rem; border-top: 1px solid var(--linha); }
+  .passo-numero { font-family: var(--titulo); font-size: 3.2rem; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px var(--vermelho); }
+  .passos h3 { font-size: 1.7rem; margin: .4rem 0 .5rem; }
+  .passos p { margin: 0; }
+  .botao.grande { min-height: 60px; padding-inline: 2rem; font-size: 1.05rem; }
+
+  /* EVENTOS */
+  .cabecalho-linha { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .cabecalho-linha .titulo-secao { margin-bottom: 0; }
+  .mosaico { position: relative; display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: repeat(2, 220px); gap: .5rem; border-radius: var(--raio); overflow: hidden; text-decoration: none; color: var(--texto); }
+  .mosaico img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .7, .2, 1), filter .4s; filter: brightness(.85); }
+  .mosaico img:first-child { grid-row: span 2; }
+  .mosaico img:nth-child(n + 6) { display: none; }
+  .mosaico:hover img { filter: brightness(1); }
+  .mosaico:hover img:first-child { transform: scale(1.03); }
+  .mosaico-rotulo { position: absolute; left: 0; bottom: 0; padding: 1.25rem 1.5rem; display: grid; gap: .2rem; background: linear-gradient(transparent, rgb(0 0 0 / .85)); width: 66%; }
+  .mosaico-rotulo strong { font-family: var(--titulo); font-size: 2.2rem; font-weight: 400; line-height: 1; }
+  .mosaico-rotulo span { display: inline-flex; align-items: center; gap: .4rem; font-size: .9rem; color: rgb(255 255 255 / .85); }
+
+  /* CONTATO */
+  .contato { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+  .logo-carbon { margin: .5rem 0 1.5rem; opacity: .95; }
+  address { display: flex; gap: .75rem; font-style: normal; color: rgb(255 255 255 / .85); margin-bottom: 1.75rem; }
+  address svg { color: var(--vermelho); flex-shrink: 0; margin-top: .2rem; }
+  .instagram { margin-top: 1.75rem; }
+  .mapa { border-radius: var(--raio); overflow: hidden; border: 1px solid var(--linha); aspect-ratio: 4 / 3.4; background: var(--cartao); }
+  .mapa iframe { width: 100%; height: 100%; border: 0; filter: grayscale(.4) contrast(1.05); }
+
+  @media (max-width: 860px) {
+    .hero-conteudo { flex-direction: column-reverse; align-items: flex-start; gap: 1.25rem; padding-bottom: 6rem; }
+    .hero-escudo { width: 120px; }
+    .rolar { display: none; }
+    .faixa-grade { grid-template-columns: 1fr; }
+    .info-item + .info-item { border-left: 0; border-top: 1px solid var(--linha); }
+    .sensei, .treinos, .contato { grid-template-columns: 1fr; }
+    .sensei-foto { max-width: 440px; margin-right: 1.25rem; }
+    .pilares, .passos { grid-template-columns: 1fr; }
+    .mosaico { grid-template-columns: 1fr 1fr; grid-template-rows: 260px repeat(2, 140px); }
+    .mosaico img:first-child { grid-row: auto; grid-column: span 2; }
+    .mosaico-rotulo { width: 100%; }
+  }
+  @media (max-width: 520px) {
+    .semana ol { gap: .3rem; }
+    .dia { padding: .9rem 0; }
+    .dia-nome { font-size: .66rem; letter-spacing: .05em; }
+    .dia-hora { font-size: 1.15rem; }
+    .acoes .botao { flex: 1 1 100%; }
+  }
+</style>
